@@ -1,0 +1,19 @@
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as func
+
+spark = SparkSession.builder.appName("WordCount").getOrCreate()
+
+inputDF = spark.read.text("file:///SparkCourse/book.txt")
+
+words = inputDF.select(func.explode(func.split(inputDF.value, "\\W+")).alias("word"))
+wordsWithoutEmptyString = words.filter(words.word != "")
+
+lowercaseWords = wordsWithoutEmptyString.select(func.lower("word").alias("word"))
+
+wordCounts = lowercaseWords.groupBy("word").count()
+
+wordCountsSorted = wordCounts.sort("count")
+
+wordCountsSorted.show(wordCountsSorted.count())
+
+spark.stop()
